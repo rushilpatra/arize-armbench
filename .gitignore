@@ -1,0 +1,10 @@
+.venv/
+.env*
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+work/
+.DS_Store
+
+# Personal Codex session launcher
+/Continue.command

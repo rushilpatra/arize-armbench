@@ -1,0 +1,79 @@
+<!doctype html><meta charset="utf-8"><title>Second look · ARMBench</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body{max-width:1160px;margin:4vh auto;padding:0 4vw;background:#f9f8f4;color:#172625;font:16px/1.5 system-ui}h1{font:clamp(28px,4vw,54px) Georgia;letter-spacing:-1px;margin:12px 0}h2{font-size:18px}small,summary{color:#02665b}video{display:block;width:100%;background:#122423;margin:18px auto;border-radius:9px;max-height:46vh}button,select{cursor:pointer;background:white;color:inherit;border:1px solid #bbc8c3;border-radius:6px;padding:7px}section,.strip{overflow:auto}table{font-size:13px;border-collapse:collapse;white-space:nowrap}td,th{padding:7px;text-align:right;border-bottom:1px solid #ddd}th{background:#e0ebe6}td:first-child{text-align:left}.track{height:32px;background:#e2e9e7;position:relative;margin:6px 0}.track button{position:absolute;width:5px;padding:0;border:0;height:100%;background:#00776c}.event,.range{position:absolute;height:100%;background:#cc5231;width:2px;pointer-events:none;z-index:2}.range{background:#9bc7bc;z-index:0}.strip{display:flex;gap:6px}.strip img{width:155px;display:block}article{padding:14px 0;border-bottom:1px solid #ccd8d5}code{font-size:12px;overflow-wrap:anywhere}
+#reveal{background:#006759;color:white}#caption{margin-bottom:12px}section{margin-bottom:25px}section p{max-width:760px}td:first-child,th:first-child{position:sticky;left:0;background:#ecf1ec}a{color:#006759}article strong{font-size:19px}button:hover{outline:2px solid #087763}
+</style>
+<small>ARMBENCH &nbsp; / &nbsp; VIDEO UNDERSTANDING</small><h1>When should a video agent take a second look?</h1>
+<p>Play once. Did the package open? Pause where you would ask a colleague to check.</p><div id="caption"></div><select id="pick"></select> <button id="reveal">Reveal evidence</button>
+<video id="player" controls playsinline></video>
+<div id="evidence" hidden></div><div id="results" hidden></div>
+<p>* Standard USD estimates from returned usage. Paired counts show where only one policy had the named outcome. Positive false flag differences favor the baseline.</p>
+<details><summary>Archive prefix coverage</summary><pre id="coverage"></pre></details>
+<p>Video and annotations © Amazon · <a href="https://huggingface.co/datasets/amazon/armbench-defect-video">ARMBench</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · JPEG extracts and timing overlays added.</p>
+<script>
+const {manifest,tables,finding}=/*DATA*/;
+const el=(parent,tag,text,cls)=>{let x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;parent.append(x);return x};
+const target=id=>document.getElementById(id), pick=target('pick'),player=target('player'),panel=target('evidence');
+target('caption').textContent=manifest.caption||'';
+target('coverage').textContent=JSON.stringify(manifest.coverage,null,2);
+manifest.clips.forEach(c=>el(pick,'option',c.split+' · '+c.id));
+function jump(t){player.pause();player.currentTime=t;player.scrollIntoView({block:'nearest'})}
+function show(){
+ const c=manifest.clips[pick.selectedIndex],d=c.meta.duration_seconds,pct=t=>100*t/d+'%',on=c.ref.onset;
+ target('results').hidden=true;player.src=c.id+'.mp4';panel.replaceChildren();panel.hidden=true;
+ el(panel,'h2',c.ref.label+' · '+(on==null?'No eligible onset':'Onset '+on.toFixed(3)+' s')+' · '+c.ref.flags.join(', '));
+ el(panel,'p','0 to '+d.toFixed(2)+' s · Coral marks onset. Shading shows requests. Green ticks seek to delivered frames.');
+ const order=['2fps','adaptive','matched','1fps','0.5fps','last'];
+ for(let r of [...c.runs].sort((a,b)=>order.indexOf(a.policy)-order.indexOf(b.policy))){
+ let a=el(panel,'article'),p=r.prediction,number=0;
+ el(a,'strong',(r.policy==='matched'?'Matched uniform':r.policy)+' · '+(r.error||p.label)+' · '+r.count+' frames ('+r.repeated+' repeated)');
+ if(p){el(a,'p',p.description);if(p.time!=null)el(a,'button','Check citation '+p.time+' s').onclick=()=>jump(p.time)}
+ for(let read of r.reads){
+ let q=read.request;
+ if(q.type==='video_metadata_call')continue;
+ const crop=q.frames?.crop;
+ const area=crop?'crop at ('+crop.x+', '+crop.y+')':'full view';
+ const request=q.type==='sample'?'Uniform or terminal selection':'Read '+(++number)+' · '+q.start_seconds+'–'+q.end_seconds+' s · '+q.frames?.fps+' fps · '+area;
+ el(a,'small',request+' · '+read.times.length+' delivered · '+(read.size?read.size.join(' × ')+' px':read.error||'unavailable'));
+ let track=el(a,'div',null,'track');
+ if(q.end_seconds!=null){let range=el(track,'i',null,'range');range.style.left=pct(q.start_seconds);range.style.width=pct(Math.max(0,Math.min(q.end_seconds,d)-q.start_seconds))}
+ if(on!=null)el(track,'i',null,'event').style.left=pct(on);
+ let strip=el(a,'div',null,'strip');
+ read.times.forEach((t,i)=>{let b=el(track,'button');b.style.left=pct(t);b.title=t+' s';b.onclick=()=>jump(t);let thumb=el(strip,'button',t.toFixed(3)+' s');el(thumb,'img').src=read.images[i];thumb.onclick=b.onclick});
+ }
+ el(a,'code','Run '+r.run_id+' · Trace '+r.trace_id)
+ }
+}
+function reveal(){
+ panel.hidden=!panel.hidden;
+ target('results').hidden=panel.hidden;
+ target('reveal').textContent=panel.hidden?'Reveal evidence':'Hide evidence';
+}
+function route(){
+ const [id,mode]=window.location.hash.slice(1).split('/');
+ const i=manifest.clips.findIndex(c=>c.id===id);
+ pick.selectedIndex=Math.max(0,i);
+ show();
+ target('reveal').textContent='Reveal evidence';
+ if(mode==='reads')reveal();
+}
+pick.onchange=()=>{
+ const hash='#'+manifest.clips[pick.selectedIndex].id;
+ if(window.location.hash===hash)route();
+ else window.location.hash=hash;
+};
+window.addEventListener('hashchange',route);
+target('reveal').onclick=reveal;
+route();
+const names={'A O':'Abstained on open','A D':'Abstained on deconstruction','Abstain N':'Abstained on normal','Parts':'Deconstruction','Open':'Open cases caught','Subtype':'Exact subtype','Δ USD*':'Adaptive minus baseline USD*','p50 s':'Median seconds','Input tok':'Input tokens','Onset':'Onset within ±0.5 s','Onset if caught':'Onset among eligible catches'};
+el(target("results"),"h2",finding);
+for(let [name,headers,body] of tables){
+ if(!body.length)continue;
+ let section=el(target('results'),'section');el(section,'h2',name);
+ if(headers.includes('Caught'))el(section,'p','Caught includes either defect type. Onset is the first annotated change. Only unambiguous reference times count. A miss fails timing too. Median seconds include decoding and reads. Cost covers the whole row.');
+ if(headers.includes('Net'))el(section,'p','Net subtracts baseline-only outcomes from adaptive-only outcomes. The cost difference covers only the clips in that row. Negative amounts mean adaptive cost less.');
+ if(headers.includes('Eligible onsets'))el(section,'p','Coverage counts clips with a delivered frame near the reference time. It cannot tell us whether the damage was visible.');
+ let table=el(section,'table');
+ [headers,...body].forEach((row,i)=>{let tr=el(table,'tr');row.forEach(v=>el(tr,i?'td':'th',i?v:(names[v]||v)))})
+}
+</script>

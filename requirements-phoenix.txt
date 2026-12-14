@@ -1,0 +1,2 @@
+arize-phoenix==23.0.0
+opentelemetry-sdk==1.46.1

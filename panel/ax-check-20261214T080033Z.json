@@ -1,0 +1,30 @@
+[
+  {
+    "clip_id": "007074001653003744752",
+    "trace_id": "c555b945f835fda35cc980a6d1026557",
+    "run_id": "6073ffe09c5547219842a368139f74d8",
+    "spans": {
+      "responses.create": 4,
+      "video_read_call": 2,
+      "video_metadata_call": 1,
+      "transfer.decision": 1
+    },
+    "reads_verified": true,
+    "expected_transfer": "miss",
+    "transfer_verified": true
+  },
+  {
+    "clip_id": "007067001654260802596",
+    "trace_id": "23c818851871a09a507e3d6a407d68c5",
+    "run_id": "8b4bbc69922347278b977ab290b3303f",
+    "spans": {
+      "responses.create": 8,
+      "video_read_call": 6,
+      "video_metadata_call": 1,
+      "transfer.decision": 1
+    },
+    "reads_verified": true,
+    "expected_transfer": "caught",
+    "transfer_verified": true
+  }
+]

@@ -1,0 +1,21 @@
+Baseline,Metric,Pairs,Adaptive only,Baseline only,Net,Δ USD*
+0.5fps,caught,20,3,1,2,0.60412
+0.5fps,localized,12,3,0,3,0.3952
+0.5fps,false_alarm,10,0,0,0,0.1819
+0.5fps,subtype,20,5,2,3,0.60412
+1fps,caught,20,2,1,1,0.04302
+1fps,localized,12,2,0,2,0.0593
+1fps,false_alarm,10,0,0,0,-0.06932
+1fps,subtype,20,2,1,1,0.04302
+2fps,caught,20,1,1,0,-1.10046
+2fps,localized,12,2,0,2,-0.63334
+2fps,false_alarm,10,0,0,0,-0.61834
+2fps,subtype,20,1,1,0,-1.10046
+last,caught,20,13,0,13,1.14134
+last,localized,12,4,0,4,0.71595
+last,false_alarm,10,0,0,0,0.42426
+last,subtype,20,10,0,10,1.14134
+matched,caught,20,0,0,0,-4.32988
+matched,localized,12,0,0,0,-2.58366
+matched,false_alarm,10,0,0,0,-1.64602
+matched,subtype,20,0,0,0,-4.32988

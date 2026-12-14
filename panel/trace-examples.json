@@ -1,0 +1,1744 @@
+{
+  "source": "Local Phoenix database, UTC timestamps. Selected attributes only. Nested JSON decoded. Provider request IDs and tool IDs omitted.",
+  "ax_smoke_readback_receipt": {
+    "run_id": "cca5b79145d54681ae72a4c358bd82ba",
+    "trace_id": "39509b6bf30779877c38a581987e6440",
+    "verified": 1797154779.58186
+  },
+  "phoenix_traces": [
+    {
+      "trace_id": "39509b6bf30779877c38a581987e6440",
+      "spans": [
+        {
+          "span_id": "940d395f04ea2188",
+          "parent_id": null,
+          "name": "Task: task",
+          "start": "2026-12-13 09:15:20.305168",
+          "end": "2026-12-13 09:15:32.821723",
+          "status": "OK",
+          "attributes": {
+            "input": {
+              "value": "{\"clip_id\": \"006050001653576183360\"}",
+              "mime_type": "application/json"
+            },
+            "openinference": {
+              "span": {
+                "kind": "CHAIN"
+              }
+            },
+            "output": {
+              "value": "{\"clip_id\": \"006050001653576183360\", \"policy\": \"adaptive\", \"run_id\": \"cca5b79145d54681ae72a4c358bd82ba\", \"split\": \"train\", \"repetition\": 1, \"version\": \"52e9101a02d6\", \"model\": \"gpt-6.3-astra\", \"duration\": 4.666666, \"error\": null, \"started\": 1797153320.305521, \"trace_id\": \"39509b6bf30779877c38a581987e6440\", \"span_id\": \"ed488fa205be848f\", \"prediction\": {\"label\": \"normal\", \"time\": null, \"description\": \"The robot lifts the red-and-white package and deposits it into the gray bin intact. No packaging opening or separation of parts is visible.\"}, \"seconds\": 12.487780625000596, \"count\": 19, \"repeated\": 1, \"tokens\": 6327, \"usd\": 0.044028399999999995}",
+              "mime_type": "application/json"
+            }
+          }
+        },
+        {
+          "span_id": "ed488fa205be848f",
+          "parent_id": "940d395f04ea2188",
+          "name": "transfer.decision",
+          "start": "2026-12-13 09:15:20.305672",
+          "end": "2026-12-13 09:15:32.794754",
+          "status": "UNSET",
+          "attributes": {
+            "split": "train",
+            "run_id": "cca5b79145d54681ae72a4c358bd82ba",
+            "abstain": false,
+            "subtype": false,
+            "truth": "normal",
+            "correct": true,
+            "delivered": 19,
+            "policy": "adaptive",
+            "miss": false,
+            "clip_id": "006050001653576183360",
+            "input": {
+              "value": "006050001653576183360"
+            },
+            "openinference": {
+              "span": {
+                "kind": "CHAIN"
+              }
+            },
+            "caught": false,
+            "output": {
+              "value": "{\"label\": \"normal\", \"time\": null, \"description\": \"The robot lifts the red-and-white package and deposits it into the gray bin intact. No packaging opening or separation of parts is visible.\"}"
+            },
+            "false_alarm": false
+          }
+        },
+        {
+          "span_id": "87052e6d8749f7d9",
+          "parent_id": "ed488fa205be848f",
+          "name": "responses.create",
+          "start": "2026-12-13 09:15:20.667705",
+          "end": "2026-12-13 09:15:22.976254",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "cca5b79145d54681ae72a4c358bd82ba",
+            "bytes": 1165,
+            "status": 200,
+            "llm": {
+              "model_name": "gpt-6.3-astra",
+              "token_count": {
+                "prompt": 535,
+                "completion": 18
+              }
+            },
+            "model": "gpt-6.3-astra",
+            "turn": 0,
+            "usd": 0.005,
+            "seconds": 2.3064583751838654,
+            "policy": "adaptive",
+            "clip_id": "006050001653576183360",
+            "openinference": {
+              "span": {
+                "kind": "LLM"
+              }
+            },
+            "usage": {
+              "input_tokens": 535,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 18,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 553
+            },
+            "sha256": "891d8ae49c431ff8034eb9fb3c73aa7bd84b9703473c38e0029b71d73942bad1"
+          }
+        },
+        {
+          "span_id": "41f823254fe018c8",
+          "parent_id": "ed488fa205be848f",
+          "name": "video_metadata_call",
+          "start": "2026-12-13 09:15:22.976887",
+          "end": "2026-12-13 09:15:22.977039",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "cca5b79145d54681ae72a4c358bd82ba",
+            "request": {
+              "execution": "client",
+              "type": "video_metadata_call",
+              "video_id": "source"
+            },
+            "metadata": {
+              "duration_seconds": 4.666666,
+              "width": 1280,
+              "height": 560,
+              "source_fps": 30.0,
+              "has_audio": false
+            },
+            "count": 0,
+            "policy": "adaptive",
+            "seconds": 6.375135853886604e-06,
+            "clip_id": "006050001653576183360",
+            "openinference": {
+              "span": {
+                "kind": "TOOL"
+              }
+            },
+            "indices": [],
+            "times": []
+          }
+        },
+        {
+          "span_id": "eb35b0752203e1f4",
+          "parent_id": "ed488fa205be848f",
+          "name": "responses.create",
+          "start": "2026-12-13 09:15:22.977255",
+          "end": "2026-12-13 09:15:25.019214",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "cca5b79145d54681ae72a4c358bd82ba",
+            "bytes": 1586,
+            "status": 200,
+            "llm": {
+              "model_name": "gpt-6.3-astra",
+              "token_count": {
+                "prompt": 599,
+                "completion": 36
+              }
+            },
+            "model": "gpt-6.3-astra",
+            "turn": 1,
+            "usd": 0.006232,
+            "seconds": 2.039096124935895,
+            "policy": "adaptive",
+            "clip_id": "006050001653576183360",
+            "openinference": {
+              "span": {
+                "kind": "LLM"
+              }
+            },
+            "usage": {
+              "input_tokens": 599,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 36,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 635
+            },
+            "sha256": "26d041f76228ebd1292a7eef58a2cd7d583d30cf68b2c06c465219b010d5b762"
+          }
+        },
+        {
+          "span_id": "9d20c1bd392da1f6",
+          "parent_id": "ed488fa205be848f",
+          "name": "video_read_call",
+          "start": "2026-12-13 09:15:25.019750",
+          "end": "2026-12-13 09:15:25.115277",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "cca5b79145d54681ae72a4c358bd82ba",
+            "request": {
+              "compression": 0.05,
+              "end_seconds": 4.666666,
+              "execution": "client",
+              "frames": {
+                "fps": 3.0,
+                "size": {
+                  "height": 245,
+                  "width": 560
+                }
+              },
+              "modalities": [
+                "frames"
+              ],
+              "start_seconds": 0.0,
+              "status": "completed",
+              "type": "video_read_call",
+              "video_id": "source"
+            },
+            "count": 14,
+            "policy": "adaptive",
+            "seconds": 0.09538604086264968,
+            "clip_id": "006050001653576183360",
+            "size": [
+              560,
+              245
+            ],
+            "openinference": {
+              "span": {
+                "kind": "TOOL"
+              }
+            },
+            "indices": [
+              0,
+              10,
+              20,
+              30,
+              40,
+              50,
+              60,
+              70,
+              80,
+              90,
+              100,
+              110,
+              120,
+              130
+            ],
+            "times": [
+              0.0,
+              0.333333,
+              0.666667,
+              1.0,
+              1.333333,
+              1.666667,
+              2.0,
+              2.333333,
+              2.666667,
+              3.0,
+              3.333333,
+              3.666667,
+              4.0,
+              4.333333
+            ]
+          }
+        },
+        {
+          "span_id": "f00f9b8b7cdf6bbb",
+          "parent_id": "ed488fa205be848f",
+          "name": "responses.create",
+          "start": "2026-12-13 09:15:25.116451",
+          "end": "2026-12-13 09:15:28.042629",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "cca5b79145d54681ae72a4c358bd82ba",
+            "bytes": 772803,
+            "status": 200,
+            "llm": {
+              "model_name": "gpt-6.3-astra",
+              "token_count": {
+                "prompt": 2399,
+                "completion": 51
+              }
+            },
+            "model": "gpt-6.3-astra",
+            "turn": 2,
+            "usd": 0.026024,
+            "seconds": 2.924231000011787,
+            "policy": "adaptive",
+            "clip_id": "006050001653576183360",
+            "openinference": {
+              "span": {
+                "kind": "LLM"
+              }
+            },
+            "usage": {
+              "input_tokens": 2399,
+              "input_tokens_details": {
+                "cache_write_tokens": 2396,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 2396
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 51,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 2450
+            },
+            "sha256": "8edf9d1faa352ab399aab496c61cb2e0b8b1a1e6f3ebdd59b61b7a932869cbf5"
+          }
+        },
+        {
+          "span_id": "3f8725a5e472dbd7",
+          "parent_id": "ed488fa205be848f",
+          "name": "video_read_call",
+          "start": "2026-12-13 09:15:28.043055",
+          "end": "2026-12-13 09:15:28.056615",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "cca5b79145d54681ae72a4c358bd82ba",
+            "request": {
+              "compression": 0.05,
+              "end_seconds": 4.12,
+              "execution": "client",
+              "frames": {
+                "crop": {
+                  "height": 240,
+                  "width": 250,
+                  "x": 510,
+                  "y": 145
+                },
+                "fps": 10.0
+              },
+              "modalities": [
+                "frames"
+              ],
+              "start_seconds": 3.65,
+              "status": "completed",
+              "type": "video_read_call",
+              "video_id": "source"
+            },
+            "count": 5,
+            "policy": "adaptive",
+            "seconds": 0.013339375145733356,
+            "clip_id": "006050001653576183360",
+            "size": [
+              250,
+              240
+            ],
+            "openinference": {
+              "span": {
+                "kind": "TOOL"
+              }
+            },
+            "indices": [
+              110,
+              113,
+              116,
+              119,
+              122
+            ],
+            "times": [
+              3.666667,
+              3.766667,
+              3.866667,
+              3.966667,
+              4.066667
+            ]
+          }
+        },
+        {
+          "span_id": "e815a22837d9b1ea",
+          "parent_id": "ed488fa205be848f",
+          "name": "responses.create",
+          "start": "2026-12-13 09:15:28.060196",
+          "end": "2026-12-13 09:15:32.791326",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "cca5b79145d54681ae72a4c358bd82ba",
+            "bytes": 888250,
+            "status": 200,
+            "llm": {
+              "model_name": "gpt-6.3-astra",
+              "token_count": {
+                "prompt": 2794,
+                "completion": 46
+              }
+            },
+            "model": "gpt-6.3-astra",
+            "turn": 3,
+            "usd": 0.0067724,
+            "seconds": 4.728774917079136,
+            "policy": "adaptive",
+            "clip_id": "006050001653576183360",
+            "openinference": {
+              "span": {
+                "kind": "LLM"
+              }
+            },
+            "usage": {
+              "input_tokens": 2794,
+              "input_tokens_details": {
+                "cache_write_tokens": 395,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 395
+                },
+                "cached_tokens": 2396
+              },
+              "output_tokens": 46,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 2840
+            },
+            "sha256": "e2f0b8094e73f1d896cc1071ba5dd917bedd0dbf8324c5bf13b2de40dd17723e"
+          }
+        }
+      ]
+    },
+    {
+      "trace_id": "c555b945f835fda35cc980a6d1026557",
+      "spans": [
+        {
+          "span_id": "5e1f64c448d3cdc0",
+          "parent_id": null,
+          "name": "Task: task",
+          "start": "2026-12-13 09:50:54.315730",
+          "end": "2026-12-13 09:51:06.037974",
+          "status": "OK",
+          "attributes": {
+            "input": {
+              "value": "{\"clip_id\": \"007074001653003744752\"}",
+              "mime_type": "application/json"
+            },
+            "openinference": {
+              "span": {
+                "kind": "CHAIN"
+              }
+            },
+            "output": {
+              "value": "{\"clip_id\": \"007074001653003744752\", \"policy\": \"adaptive\", \"run_id\": \"6073ffe09c5547219842a368139f74d8\", \"split\": \"test\", \"repetition\": 1, \"version\": \"52e9101a02d6\", \"model\": \"gpt-6.3-astra\", \"duration\": 4.6333329999999995, \"error\": null, \"started\": 1797155454.316299, \"trace_id\": \"c555b945f835fda35cc980a6d1026557\", \"span_id\": \"07157b7366475082\", \"prediction\": {\"label\": \"normal\", \"time\": null, \"description\": \"The robot lifts the cardboard box from the yellow bin and places it in the gray bin. The box remains intact, with no visible opening or separation into parts.\"}, \"seconds\": 11.68798679090105, \"count\": 27, \"repeated\": 1, \"tokens\": 8180, \"usd\": 0.0566784}",
+              "mime_type": "application/json"
+            }
+          }
+        },
+        {
+          "span_id": "07157b7366475082",
+          "parent_id": "5e1f64c448d3cdc0",
+          "name": "transfer.decision",
+          "start": "2026-12-13 09:50:54.316391",
+          "end": "2026-12-13 09:51:06.009604",
+          "status": "UNSET",
+          "attributes": {
+            "split": "test",
+            "onset": 0.233333,
+            "run_id": "6073ffe09c5547219842a368139f74d8",
+            "abstain": false,
+            "subtype": false,
+            "truth": "open",
+            "correct": false,
+            "localized": false,
+            "near_onset": true,
+            "delivered": 27,
+            "policy": "adaptive",
+            "miss": true,
+            "clip_id": "007074001653003744752",
+            "input": {
+              "value": "007074001653003744752"
+            },
+            "openinference": {
+              "span": {
+                "kind": "CHAIN"
+              }
+            },
+            "caught": false,
+            "output": {
+              "value": "{\"label\": \"normal\", \"time\": null, \"description\": \"The robot lifts the cardboard box from the yellow bin and places it in the gray bin. The box remains intact, with no visible opening or separation into parts.\"}"
+            },
+            "false_alarm": false
+          }
+        },
+        {
+          "span_id": "55275089539621fc",
+          "parent_id": "07157b7366475082",
+          "name": "responses.create",
+          "start": "2026-12-13 09:50:54.567053",
+          "end": "2026-12-13 09:50:55.938992",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "6073ffe09c5547219842a368139f74d8",
+            "bytes": 1165,
+            "status": 200,
+            "llm": {
+              "model_name": "gpt-6.3-astra",
+              "token_count": {
+                "prompt": 535,
+                "completion": 18
+              }
+            },
+            "model": "gpt-6.3-astra",
+            "turn": 0,
+            "usd": 0.005,
+            "seconds": 1.368957124883309,
+            "policy": "adaptive",
+            "clip_id": "007074001653003744752",
+            "openinference": {
+              "span": {
+                "kind": "LLM"
+              }
+            },
+            "usage": {
+              "input_tokens": 535,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 18,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 553
+            },
+            "sha256": "891d8ae49c431ff8034eb9fb3c73aa7bd84b9703473c38e0029b71d73942bad1"
+          }
+        },
+        {
+          "span_id": "f7659e22503701f4",
+          "parent_id": "07157b7366475082",
+          "name": "video_metadata_call",
+          "start": "2026-12-13 09:50:55.939559",
+          "end": "2026-12-13 09:50:55.939682",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "6073ffe09c5547219842a368139f74d8",
+            "request": {
+              "execution": "client",
+              "type": "video_metadata_call",
+              "video_id": "source"
+            },
+            "metadata": {
+              "duration_seconds": 4.6333329999999995,
+              "width": 1280,
+              "height": 560,
+              "source_fps": 30.0,
+              "has_audio": false
+            },
+            "count": 0,
+            "policy": "adaptive",
+            "seconds": 1.391582190990448e-05,
+            "clip_id": "007074001653003744752",
+            "openinference": {
+              "span": {
+                "kind": "TOOL"
+              }
+            },
+            "indices": [],
+            "times": []
+          }
+        },
+        {
+          "span_id": "6c06a19d4484eb35",
+          "parent_id": "07157b7366475082",
+          "name": "responses.create",
+          "start": "2026-12-13 09:50:55.940722",
+          "end": "2026-12-13 09:50:58.150518",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "6073ffe09c5547219842a368139f74d8",
+            "bytes": 1596,
+            "status": 200,
+            "llm": {
+              "model_name": "gpt-6.3-astra",
+              "token_count": {
+                "prompt": 603,
+                "completion": 36
+              }
+            },
+            "model": "gpt-6.3-astra",
+            "turn": 1,
+            "usd": 0.006264,
+            "seconds": 2.202453500125557,
+            "policy": "adaptive",
+            "clip_id": "007074001653003744752",
+            "openinference": {
+              "span": {
+                "kind": "LLM"
+              }
+            },
+            "usage": {
+              "input_tokens": 603,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 36,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 639
+            },
+            "sha256": "6c9e4a1a32b9aed34ae22395557b79398d6b9cc5a22284d1165a3cea8c529c36"
+          }
+        },
+        {
+          "span_id": "66dcac62c67b9403",
+          "parent_id": "07157b7366475082",
+          "name": "video_read_call",
+          "start": "2026-12-13 09:50:58.150932",
+          "end": "2026-12-13 09:50:58.262100",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "6073ffe09c5547219842a368139f74d8",
+            "request": {
+              "compression": 0.05,
+              "end_seconds": 4.63333,
+              "execution": "client",
+              "frames": {
+                "fps": 4.0,
+                "size": {
+                  "height": 252,
+                  "width": 576
+                }
+              },
+              "modalities": [
+                "frames"
+              ],
+              "start_seconds": 0.0,
+              "status": "completed",
+              "type": "video_read_call",
+              "video_id": "source"
+            },
+            "count": 19,
+            "policy": "adaptive",
+            "seconds": 0.11108866683207452,
+            "clip_id": "007074001653003744752",
+            "size": [
+              576,
+              252
+            ],
+            "openinference": {
+              "span": {
+                "kind": "TOOL"
+              }
+            },
+            "indices": [
+              0,
+              8,
+              15,
+              23,
+              30,
+              38,
+              45,
+              53,
+              60,
+              68,
+              75,
+              83,
+              90,
+              98,
+              105,
+              113,
+              120,
+              128,
+              135
+            ],
+            "times": [
+              0.0,
+              0.266667,
+              0.5,
+              0.766667,
+              1.0,
+              1.266667,
+              1.5,
+              1.766667,
+              2.0,
+              2.266667,
+              2.5,
+              2.766667,
+              3.0,
+              3.266667,
+              3.5,
+              3.766667,
+              4.0,
+              4.266667,
+              4.5
+            ]
+          }
+        },
+        {
+          "span_id": "4954f9cc27f022e6",
+          "parent_id": "07157b7366475082",
+          "name": "responses.create",
+          "start": "2026-12-13 09:50:58.263565",
+          "end": "2026-12-13 09:51:01.235293",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "6073ffe09c5547219842a368139f74d8",
+            "bytes": 1086796,
+            "status": 200,
+            "llm": {
+              "model_name": "gpt-6.3-astra",
+              "token_count": {
+                "prompt": 3069,
+                "completion": 51
+              }
+            },
+            "model": "gpt-6.3-astra",
+            "turn": 2,
+            "usd": 0.032724,
+            "seconds": 2.9695783329661936,
+            "policy": "adaptive",
+            "clip_id": "007074001653003744752",
+            "openinference": {
+              "span": {
+                "kind": "LLM"
+              }
+            },
+            "usage": {
+              "input_tokens": 3069,
+              "input_tokens_details": {
+                "cache_write_tokens": 3066,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 3066
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 51,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 3120
+            },
+            "sha256": "1792f007133111a0a6d6ba58e3b7e24c5f38ae82195c44634116e1ab2c81fdc1"
+          }
+        },
+        {
+          "span_id": "0cebb00db5c82c9c",
+          "parent_id": "07157b7366475082",
+          "name": "video_read_call",
+          "start": "2026-12-13 09:51:01.235444",
+          "end": "2026-12-13 09:51:01.257578",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "6073ffe09c5547219842a368139f74d8",
+            "request": {
+              "compression": 0.05,
+              "end_seconds": 4.63,
+              "execution": "client",
+              "frames": {
+                "crop": {
+                  "height": 280,
+                  "width": 330,
+                  "x": 530,
+                  "y": 100
+                },
+                "fps": 7.0
+              },
+              "modalities": [
+                "frames"
+              ],
+              "start_seconds": 3.6,
+              "status": "completed",
+              "type": "video_read_call",
+              "video_id": "source"
+            },
+            "count": 8,
+            "policy": "adaptive",
+            "seconds": 0.02202791697345674,
+            "clip_id": "007074001653003744752",
+            "size": [
+              330,
+              280
+            ],
+            "openinference": {
+              "span": {
+                "kind": "TOOL"
+              }
+            },
+            "indices": [
+              108,
+              113,
+              117,
+              121,
+              126,
+              130,
+              134,
+              138
+            ],
+            "times": [
+              3.6,
+              3.766667,
+              3.9,
+              4.033333,
+              4.2,
+              4.333333,
+              4.466667,
+              4.6
+            ]
+          }
+        },
+        {
+          "span_id": "c7f62d92b2e0c777",
+          "parent_id": "07157b7366475082",
+          "name": "responses.create",
+          "start": "2026-12-13 09:51:01.262034",
+          "end": "2026-12-13 09:51:06.001699",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "6073ffe09c5547219842a368139f74d8",
+            "bytes": 1317424,
+            "status": 200,
+            "llm": {
+              "model_name": "gpt-6.3-astra",
+              "token_count": {
+                "prompt": 3973,
+                "completion": 60
+              }
+            },
+            "model": "gpt-6.3-astra",
+            "turn": 3,
+            "usd": 0.0126904,
+            "seconds": 4.736781582934782,
+            "policy": "adaptive",
+            "clip_id": "007074001653003744752",
+            "openinference": {
+              "span": {
+                "kind": "LLM"
+              }
+            },
+            "usage": {
+              "input_tokens": 3973,
+              "input_tokens_details": {
+                "cache_write_tokens": 904,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 904
+                },
+                "cached_tokens": 3066
+              },
+              "output_tokens": 60,
+              "output_tokens_details": {
+                "reasoning_tokens": 7
+              },
+              "total_tokens": 4033
+            },
+            "sha256": "71f1a40526556fe4ffd90bc8afc05f4669e040e955079630fd14e85fdb14d595"
+          }
+        }
+      ]
+    },
+    {
+      "trace_id": "23c818851871a09a507e3d6a407d68c5",
+      "spans": [
+        {
+          "span_id": "8d46625405355efc",
+          "parent_id": null,
+          "name": "Task: task",
+          "start": "2026-12-13 09:53:47.950045",
+          "end": "2026-12-13 09:54:15.836599",
+          "status": "OK",
+          "attributes": {
+            "input": {
+              "value": "{\"clip_id\": \"007067001654260802596\"}",
+              "mime_type": "application/json"
+            },
+            "openinference": {
+              "span": {
+                "kind": "CHAIN"
+              }
+            },
+            "output": {
+              "value": "{\"clip_id\": \"007067001654260802596\", \"policy\": \"adaptive\", \"run_id\": \"8b4bbc69922347278b977ab290b3303f\", \"split\": \"test\", \"repetition\": 1, \"version\": \"52e9101a02d6\", \"model\": \"gpt-6.3-astra\", \"duration\": 4.1333329999999995, \"error\": null, \"started\": 1797155627.951128, \"trace_id\": \"23c818851871a09a507e3d6a407d68c5\", \"span_id\": \"5d9b93db6d330e4c\", \"prediction\": {\"label\": \"open\", \"time\": 1.7, \"description\": \"The white carton swings away from the green panel held by the gripper, leaving a visible gap as the packaging opens.\"}, \"seconds\": 27.868272457970306, \"count\": 49, \"repeated\": 6, \"tokens\": 30235, \"usd\": 0.1011852}",
+              "mime_type": "application/json"
+            }
+          }
+        },
+        {
+          "span_id": "5d9b93db6d330e4c",
+          "parent_id": "8d46625405355efc",
+          "name": "transfer.decision",
+          "start": "2026-12-13 09:53:47.951201",
+          "end": "2026-12-13 09:54:15.827332",
+          "status": "UNSET",
+          "attributes": {
+            "onset": 0.4,
+            "miss": false,
+            "onset_error": 1.2999999999999998,
+            "input": {
+              "value": "007067001654260802596"
+            },
+            "run_id": "8b4bbc69922347278b977ab290b3303f",
+            "abstain": false,
+            "policy": "adaptive",
+            "clip_id": "007067001654260802596",
+            "output": {
+              "value": "{\"label\": \"open\", \"time\": 1.7, \"description\": \"The white carton swings away from the green panel held by the gripper, leaving a visible gap as the packaging opens.\"}"
+            },
+            "false_alarm": false,
+            "split": "test",
+            "subtype": true,
+            "localized": false,
+            "delivered": 49,
+            "openinference": {
+              "span": {
+                "kind": "CHAIN"
+              }
+            },
+            "truth": "open",
+            "correct": true,
+            "near_onset": true,
+            "caught": true
+          }
+        },
+        {
+          "span_id": "b05c52d37c371853",
+          "parent_id": "5d9b93db6d330e4c",
+          "name": "responses.create",
+          "start": "2026-12-13 09:53:48.229205",
+          "end": "2026-12-13 09:53:49.655494",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "8b4bbc69922347278b977ab290b3303f",
+            "bytes": 1165,
+            "status": 200,
+            "llm": {
+              "model_name": "gpt-6.3-astra",
+              "token_count": {
+                "prompt": 535,
+                "completion": 18
+              }
+            },
+            "model": "gpt-6.3-astra",
+            "turn": 0,
+            "usd": 0.005,
+            "seconds": 1.4226478750351816,
+            "policy": "adaptive",
+            "clip_id": "007067001654260802596",
+            "openinference": {
+              "span": {
+                "kind": "LLM"
+              }
+            },
+            "usage": {
+              "input_tokens": 535,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 18,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 553
+            },
+            "sha256": "891d8ae49c431ff8034eb9fb3c73aa7bd84b9703473c38e0029b71d73942bad1"
+          }
+        },
+        {
+          "span_id": "e381aa90f5f9e0b3",
+          "parent_id": "5d9b93db6d330e4c",
+          "name": "video_metadata_call",
+          "start": "2026-12-13 09:53:49.655914",
+          "end": "2026-12-13 09:53:49.656029",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "8b4bbc69922347278b977ab290b3303f",
+            "request": {
+              "execution": "client",
+              "type": "video_metadata_call",
+              "video_id": "source"
+            },
+            "metadata": {
+              "duration_seconds": 4.1333329999999995,
+              "width": 1280,
+              "height": 560,
+              "source_fps": 30.0,
+              "has_audio": false
+            },
+            "count": 0,
+            "policy": "adaptive",
+            "seconds": 1.5290919691324234e-05,
+            "clip_id": "007067001654260802596",
+            "openinference": {
+              "span": {
+                "kind": "TOOL"
+              }
+            },
+            "indices": [],
+            "times": []
+          }
+        },
+        {
+          "span_id": "9184a6f182bc82b6",
+          "parent_id": "5d9b93db6d330e4c",
+          "name": "responses.create",
+          "start": "2026-12-13 09:53:49.656246",
+          "end": "2026-12-13 09:53:51.447439",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "8b4bbc69922347278b977ab290b3303f",
+            "bytes": 1596,
+            "status": 200,
+            "llm": {
+              "model_name": "gpt-6.3-astra",
+              "token_count": {
+                "prompt": 603,
+                "completion": 35
+              }
+            },
+            "model": "gpt-6.3-astra",
+            "turn": 1,
+            "usd": 0.006224,
+            "seconds": 1.7859960419591516,
+            "policy": "adaptive",
+            "clip_id": "007067001654260802596",
+            "openinference": {
+              "span": {
+                "kind": "LLM"
+              }
+            },
+            "usage": {
+              "input_tokens": 603,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 35,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 638
+            },
+            "sha256": "c694c6db7c7719f1da2e535a092540bd96cf7e5641290df3f00a432ced0d9b2c"
+          }
+        },
+        {
+          "span_id": "987f946268a81ddc",
+          "parent_id": "5d9b93db6d330e4c",
+          "name": "video_read_call",
+          "start": "2026-12-13 09:53:51.447920",
+          "end": "2026-12-13 09:53:51.551923",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "8b4bbc69922347278b977ab290b3303f",
+            "request": {
+              "compression": 0.05,
+              "end_seconds": 4.13,
+              "execution": "client",
+              "frames": {
+                "fps": 4.0,
+                "size": {
+                  "height": 280,
+                  "width": 640
+                }
+              },
+              "modalities": [
+                "frames"
+              ],
+              "start_seconds": 0.0,
+              "status": "completed",
+              "type": "video_read_call",
+              "video_id": "source"
+            },
+            "count": 17,
+            "policy": "adaptive",
+            "seconds": 0.10391950001940131,
+            "clip_id": "007067001654260802596",
+            "size": [
+              640,
+              280
+            ],
+            "openinference": {
+              "span": {
+                "kind": "TOOL"
+              }
+            },
+            "indices": [
+              0,
+              8,
+              15,
+              23,
+              30,
+              38,
+              45,
+              53,
+              60,
+              68,
+              75,
+              83,
+              90,
+              98,
+              105,
+              113,
+              120
+            ],
+            "times": [
+              0.0,
+              0.266667,
+              0.5,
+              0.766667,
+              1.0,
+              1.266667,
+              1.5,
+              1.766667,
+              2.0,
+              2.266667,
+              2.5,
+              2.766667,
+              3.0,
+              3.266667,
+              3.5,
+              3.766667,
+              4.0
+            ]
+          }
+        },
+        {
+          "span_id": "6d4d3c15d827f1b2",
+          "parent_id": "5d9b93db6d330e4c",
+          "name": "responses.create",
+          "start": "2026-12-13 09:53:51.553364",
+          "end": "2026-12-13 09:53:57.288475",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "8b4bbc69922347278b977ab290b3303f",
+            "bytes": 1101456,
+            "status": 200,
+            "llm": {
+              "model_name": "gpt-6.3-astra",
+              "token_count": {
+                "prompt": 3263,
+                "completion": 51
+              }
+            },
+            "model": "gpt-6.3-astra",
+            "turn": 2,
+            "usd": 0.034664,
+            "seconds": 5.733145708916709,
+            "policy": "adaptive",
+            "clip_id": "007067001654260802596",
+            "openinference": {
+              "span": {
+                "kind": "LLM"
+              }
+            },
+            "usage": {
+              "input_tokens": 3263,
+              "input_tokens_details": {
+                "cache_write_tokens": 3260,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 3260
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 51,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 3314
+            },
+            "sha256": "d5d02c7af8211c62e124ce378f2931f9aa329f94dbc9104cb7817ad469de7c29"
+          }
+        },
+        {
+          "span_id": "82ad77396dbed64f",
+          "parent_id": "5d9b93db6d330e4c",
+          "name": "video_read_call",
+          "start": "2026-12-13 09:53:57.288645",
+          "end": "2026-12-13 09:53:57.310107",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "8b4bbc69922347278b977ab290b3303f",
+            "request": {
+              "compression": 0.05,
+              "end_seconds": 3.8,
+              "execution": "client",
+              "frames": {
+                "crop": {
+                  "height": 180,
+                  "width": 280,
+                  "x": 540,
+                  "y": 155
+                },
+                "fps": 15.0
+              },
+              "modalities": [
+                "frames"
+              ],
+              "start_seconds": 3.2,
+              "status": "completed",
+              "type": "video_read_call",
+              "video_id": "source"
+            },
+            "count": 9,
+            "policy": "adaptive",
+            "seconds": 0.02131841704249382,
+            "clip_id": "007067001654260802596",
+            "size": [
+              280,
+              180
+            ],
+            "openinference": {
+              "span": {
+                "kind": "TOOL"
+              }
+            },
+            "indices": [
+              96,
+              98,
+              100,
+              102,
+              104,
+              106,
+              108,
+              110,
+              112
+            ],
+            "times": [
+              3.2,
+              3.266667,
+              3.333333,
+              3.4,
+              3.466667,
+              3.533333,
+              3.6,
+              3.666667,
+              3.733333
+            ]
+          }
+        },
+        {
+          "span_id": "31c37b1b9bc835e2",
+          "parent_id": "5d9b93db6d330e4c",
+          "name": "responses.create",
+          "start": "2026-12-13 09:53:57.314013",
+          "end": "2026-12-13 09:54:00.324759",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "8b4bbc69922347278b977ab290b3303f",
+            "bytes": 1238686,
+            "status": 200,
+            "llm": {
+              "model_name": "gpt-6.3-astra",
+              "token_count": {
+                "prompt": 3889,
+                "completion": 51
+              }
+            },
+            "model": "gpt-6.3-astra",
+            "turn": 3,
+            "usd": 0.009628,
+            "seconds": 3.0072760828770697,
+            "policy": "adaptive",
+            "clip_id": "007067001654260802596",
+            "openinference": {
+              "span": {
+                "kind": "LLM"
+              }
+            },
+            "usage": {
+              "input_tokens": 3889,
+              "input_tokens_details": {
+                "cache_write_tokens": 626,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 626
+                },
+                "cached_tokens": 3260
+              },
+              "output_tokens": 51,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 3940
+            },
+            "sha256": "1c7077dd21dbb39fff88f4179811be47a64a7f1700d4c49987e67ee3f5749a73"
+          }
+        },
+        {
+          "span_id": "0792e4e88d91f0de",
+          "parent_id": "5d9b93db6d330e4c",
+          "name": "video_read_call",
+          "start": "2026-12-13 09:54:00.325131",
+          "end": "2026-12-13 09:54:00.334364",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "8b4bbc69922347278b977ab290b3303f",
+            "request": {
+              "compression": 0.05,
+              "end_seconds": 4.13,
+              "execution": "client",
+              "frames": {
+                "crop": {
+                  "height": 200,
+                  "width": 240,
+                  "x": 540,
+                  "y": 155
+                },
+                "fps": 10.0
+              },
+              "modalities": [
+                "frames"
+              ],
+              "start_seconds": 3.8,
+              "status": "completed",
+              "type": "video_read_call",
+              "video_id": "source"
+            },
+            "count": 4,
+            "policy": "adaptive",
+            "seconds": 0.009137041168287396,
+            "clip_id": "007067001654260802596",
+            "size": [
+              240,
+              200
+            ],
+            "openinference": {
+              "span": {
+                "kind": "TOOL"
+              }
+            },
+            "indices": [
+              114,
+              117,
+              120,
+              123
+            ],
+            "times": [
+              3.8,
+              3.9,
+              4.0,
+              4.1
+            ]
+          }
+        },
+        {
+          "span_id": "36c793af3df13e8d",
+          "parent_id": "5d9b93db6d330e4c",
+          "name": "responses.create",
+          "start": "2026-12-13 09:54:00.338797",
+          "end": "2026-12-13 09:54:04.381216",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "8b4bbc69922347278b977ab290b3303f",
+            "bytes": 1298615,
+            "status": 200,
+            "llm": {
+              "model_name": "gpt-6.3-astra",
+              "token_count": {
+                "prompt": 4247,
+                "completion": 69
+              }
+            },
+            "model": "gpt-6.3-astra",
+            "turn": 4,
+            "usd": 0.007918399999999999,
+            "seconds": 4.039076499873772,
+            "policy": "adaptive",
+            "clip_id": "007067001654260802596",
+            "openinference": {
+              "span": {
+                "kind": "LLM"
+              }
+            },
+            "usage": {
+              "input_tokens": 4247,
+              "input_tokens_details": {
+                "cache_write_tokens": 358,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 358
+                },
+                "cached_tokens": 3886
+              },
+              "output_tokens": 69,
+              "output_tokens_details": {
+                "reasoning_tokens": 16
+              },
+              "total_tokens": 4316
+            },
+            "sha256": "c166f56113dae38e8bdcd7673bf4c2a9dddf9e2ed95bcf8948747e49b7c04deb"
+          }
+        },
+        {
+          "span_id": "73c13c21cefa711c",
+          "parent_id": "5d9b93db6d330e4c",
+          "name": "video_read_call",
+          "start": "2026-12-13 09:54:04.381475",
+          "end": "2026-12-13 09:54:04.408867",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "8b4bbc69922347278b977ab290b3303f",
+            "request": {
+              "compression": 0.05,
+              "end_seconds": 3.2,
+              "execution": "client",
+              "frames": {
+                "crop": {
+                  "height": 240,
+                  "width": 440,
+                  "x": 400,
+                  "y": 130
+                },
+                "fps": 4.0
+              },
+              "modalities": [
+                "frames"
+              ],
+              "start_seconds": 1.2,
+              "status": "completed",
+              "type": "video_read_call",
+              "video_id": "source"
+            },
+            "count": 8,
+            "policy": "adaptive",
+            "seconds": 0.027258000103756785,
+            "clip_id": "007067001654260802596",
+            "size": [
+              440,
+              240
+            ],
+            "openinference": {
+              "span": {
+                "kind": "TOOL"
+              }
+            },
+            "indices": [
+              36,
+              44,
+              51,
+              59,
+              66,
+              74,
+              81,
+              89
+            ],
+            "times": [
+              1.2,
+              1.466667,
+              1.7,
+              1.966667,
+              2.2,
+              2.466667,
+              2.7,
+              2.966667
+            ]
+          }
+        },
+        {
+          "span_id": "d992fcd7a47eedbf",
+          "parent_id": "5d9b93db6d330e4c",
+          "name": "responses.create",
+          "start": "2026-12-13 09:54:04.414356",
+          "end": "2026-12-13 09:54:07.938713",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "8b4bbc69922347278b977ab290b3303f",
+            "bytes": 1574979,
+            "status": 200,
+            "llm": {
+              "model_name": "gpt-6.3-astra",
+              "token_count": {
+                "prompt": 5218,
+                "completion": 81
+              }
+            },
+            "model": "gpt-6.3-astra",
+            "turn": 5,
+            "usd": 0.0146716,
+            "seconds": 3.520466333022341,
+            "policy": "adaptive",
+            "clip_id": "007067001654260802596",
+            "openinference": {
+              "span": {
+                "kind": "LLM"
+              }
+            },
+            "usage": {
+              "input_tokens": 5218,
+              "input_tokens_details": {
+                "cache_write_tokens": 971,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 971
+                },
+                "cached_tokens": 4244
+              },
+              "output_tokens": 81,
+              "output_tokens_details": {
+                "reasoning_tokens": 20
+              },
+              "total_tokens": 5299
+            },
+            "sha256": "fcbcac3292d2d581d7926bd0b8fe6ef45799d3b06ba659b8c6c999df28210ba7"
+          }
+        },
+        {
+          "span_id": "62ee9d56b32d13c0",
+          "parent_id": "5d9b93db6d330e4c",
+          "name": "video_read_call",
+          "start": "2026-12-13 09:54:07.939203",
+          "end": "2026-12-13 09:54:07.956677",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "8b4bbc69922347278b977ab290b3303f",
+            "request": {
+              "compression": 0.05,
+              "end_seconds": 1.2,
+              "execution": "client",
+              "frames": {
+                "crop": {
+                  "height": 255,
+                  "width": 405,
+                  "x": 165,
+                  "y": 100
+                },
+                "fps": 10.0
+              },
+              "modalities": [
+                "frames"
+              ],
+              "start_seconds": 0.6,
+              "status": "completed",
+              "type": "video_read_call",
+              "video_id": "source"
+            },
+            "count": 6,
+            "policy": "adaptive",
+            "seconds": 0.017270125215873122,
+            "clip_id": "007067001654260802596",
+            "size": [
+              405,
+              255
+            ],
+            "openinference": {
+              "span": {
+                "kind": "TOOL"
+              }
+            },
+            "indices": [
+              18,
+              21,
+              24,
+              27,
+              30,
+              33
+            ],
+            "times": [
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0,
+              1.1
+            ]
+          }
+        },
+        {
+          "span_id": "4f25170ad9800559",
+          "parent_id": "5d9b93db6d330e4c",
+          "name": "responses.create",
+          "start": "2026-12-13 09:54:07.963126",
+          "end": "2026-12-13 09:54:12.305048",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "8b4bbc69922347278b977ab290b3303f",
+            "bytes": 1800300,
+            "status": 200,
+            "llm": {
+              "model_name": "gpt-6.3-astra",
+              "token_count": {
+                "prompt": 5966,
+                "completion": 86
+              }
+            },
+            "model": "gpt-6.3-astra",
+            "turn": 6,
+            "usd": 0.01303,
+            "seconds": 4.3378537921234965,
+            "policy": "adaptive",
+            "clip_id": "007067001654260802596",
+            "openinference": {
+              "span": {
+                "kind": "LLM"
+              }
+            },
+            "usage": {
+              "input_tokens": 5966,
+              "input_tokens_details": {
+                "cache_write_tokens": 748,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 748
+                },
+                "cached_tokens": 5215
+              },
+              "output_tokens": 86,
+              "output_tokens_details": {
+                "reasoning_tokens": 19
+              },
+              "total_tokens": 6052
+            },
+            "sha256": "fd601c40ab6994f686a7e514c840a8a8d52c59034449b553faefff5ec448eab7"
+          }
+        },
+        {
+          "span_id": "64d047870ba3b01c",
+          "parent_id": "5d9b93db6d330e4c",
+          "name": "video_read_call",
+          "start": "2026-12-13 09:54:12.305457",
+          "end": "2026-12-13 09:54:12.323120",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "8b4bbc69922347278b977ab290b3303f",
+            "request": {
+              "compression": 0.05,
+              "end_seconds": 1.81,
+              "execution": "client",
+              "frames": {
+                "crop": {
+                  "height": 240,
+                  "width": 300,
+                  "x": 550,
+                  "y": 105
+                },
+                "fps": 15.0
+              },
+              "modalities": [
+                "frames"
+              ],
+              "start_seconds": 1.5,
+              "status": "completed",
+              "type": "video_read_call",
+              "video_id": "source"
+            },
+            "count": 5,
+            "policy": "adaptive",
+            "seconds": 0.01753125013783574,
+            "clip_id": "007067001654260802596",
+            "size": [
+              300,
+              240
+            ],
+            "openinference": {
+              "span": {
+                "kind": "TOOL"
+              }
+            },
+            "indices": [
+              45,
+              47,
+              49,
+              51,
+              53
+            ],
+            "times": [
+              1.5,
+              1.566667,
+              1.633333,
+              1.7,
+              1.766667
+            ]
+          }
+        },
+        {
+          "span_id": "199a1cc1f57d0f5c",
+          "parent_id": "5d9b93db6d330e4c",
+          "name": "responses.create",
+          "start": "2026-12-13 09:54:12.329636",
+          "end": "2026-12-13 09:54:15.817300",
+          "status": "UNSET",
+          "attributes": {
+            "run_id": "8b4bbc69922347278b977ab290b3303f",
+            "bytes": 1907385,
+            "status": 200,
+            "llm": {
+              "model_name": "gpt-6.3-astra",
+              "token_count": {
+                "prompt": 6514,
+                "completion": 54
+              }
+            },
+            "model": "gpt-6.3-astra",
+            "turn": 7,
+            "usd": 0.010049200000000001,
+            "seconds": 3.4840722079388797,
+            "policy": "adaptive",
+            "clip_id": "007067001654260802596",
+            "openinference": {
+              "span": {
+                "kind": "LLM"
+              }
+            },
+            "usage": {
+              "input_tokens": 6514,
+              "input_tokens_details": {
+                "cache_write_tokens": 548,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 548
+                },
+                "cached_tokens": 5963
+              },
+              "output_tokens": 54,
+              "output_tokens_details": {
+                "reasoning_tokens": 7
+              },
+              "total_tokens": 6568
+            },
+            "sha256": "62452288abd6fc9d14d70e4680821ce890ea6f622f07933dc4c88d0a99cce272"
+          }
+        }
+      ]
+    }
+  ]
+}

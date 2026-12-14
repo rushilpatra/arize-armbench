@@ -1,0 +1,66 @@
+{
+  "config": {
+    "include": [
+      "reasoning.encrypted_content"
+    ],
+    "max_output_tokens": 3000,
+    "model": "gpt-6.3-astra",
+    "reasoning": {
+      "effort": "medium"
+    },
+    "service_tier": "default",
+    "store": false,
+    "text": {
+      "format": {
+        "name": "decision",
+        "schema": {
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "label": {
+              "enum": [
+                "normal",
+                "open",
+                "deconstruction",
+                "insufficient"
+              ],
+              "type": "string"
+            },
+            "time": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "label",
+            "time",
+            "description"
+          ],
+          "type": "object"
+        },
+        "strict": true,
+        "type": "json_schema"
+      }
+    }
+  },
+  "development_errors": 0,
+  "estimate": {
+    "seconds": 1111.2473106221296,
+    "usd": 14.001183999999993
+  },
+  "onset_tolerance": 0.5,
+  "policies": [
+    "adaptive",
+    "last",
+    "0.5fps",
+    "1fps",
+    "2fps",
+    "matched"
+  ],
+  "prompt": "Inspect the warehouse transfer. Is a defect visible? Choose normal for an intact transfer, open for packaging opening, deconstruction for the item separating into parts, or insufficient if the evidence is unclear. For a defect cite the earliest clear visible evidence in seconds from the start, otherwise return null. Briefly describe what a reviewer can see at that instant. Use only the supplied visuals.",
+  "recoveries": []
+}

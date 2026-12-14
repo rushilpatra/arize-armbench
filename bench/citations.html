@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Citation review</title>
+<style>body{font:17px/1.5 system-ui;background:#f6f6ef;color:#1c302d;max-width:1100px;margin:3vh auto;padding:1em}h1{font:36px Georgia;margin:.3em 0}figure{margin:0}main{display:grid;grid-template-columns:3fr 2fr;gap:16px}img,video{width:100%;height:29vh;object-fit:contain;background:#122423}button,input,select{font:inherit;padding:7px;border-radius:5px;border:1px solid #bccaca}button{cursor:pointer;background:#07564c;color:white}select{margin-right:12px}button:disabled{opacity:.4}#note{width:55%}small{color:#18685a}</style>
+<small>ARMBENCH / AUTHOR REVIEW</small>
+<h1 id="title"></h1><p id="claim"></p>
+<main><figure><video controls muted id="clip"></video><figcaption id="at"></figcaption></figure>
+<figure><img id="frame" alt="Nearest delivered image"><figcaption id="pts"></figcaption></figure></main>
+<p><button id="seek">Return to citation</button> <button id="around">Replay ±1 second</button></p>
+<p>Judge whether the claimed change is visible in the cited frame. Use unclear for occlusion or ambiguous motion. Is the description specific enough to locate the change within one second? The two answers can differ.</p>
+<p>Visible <select id="visible"></select> Helpful <select id="helpful"></select> Reviewer initials <input id="initials" size="6" maxlength="12"></p>
+<p>Evidence <input id="note" placeholder="Briefly explain what you see in the delivered view"></p>
+<button id="prev">Back</button> <button id="next">Next</button> <button id="download">Save completed ratings as CSV</button> <span id="progress"></span>
+<script>
+const cases=/*CASES*/;
+const $=id=>document.getElementById(id),video=$("clip"),key="armbench-review-"+cases[0].run;
+let data={},i=0;
+try {data=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+for (const k of ['visible','helpful']) for (const opt of ['','yes','no','unclear']) $(k).add(new Option(opt||'Choose',opt));
+$('initials').value=data.initials||'';
+const ready=c=>{const x=data[c.run];return x&&x.visible&&x.helpful&&x.note.trim()&&x.initials.trim()};
+function count(){const n=cases.filter(ready).length;$('progress').textContent=n+' of '+cases.length+' rated';$('download').disabled=!n}
+function save(){const initials=$('initials').value.trim();data.initials=initials;data[cases[i].run]={initials,visible:$('visible').value,helpful:$('helpful').value,note:$('note').value};try{localStorage.setItem(key,JSON.stringify(data))}catch{}count()}
+function show(){
+ const c=cases[i],x=data[c.run]||{};$('title').textContent='Citation '+(i+1)+' of '+cases.length;$('claim').textContent=c.description;
+ video.ontimeupdate=null;video.onloadedmetadata=()=>{video.currentTime=c.time};video.src=c.src;$('frame').src=c.thumb;
+ $('at').textContent='Source at '+c.time+' s';$('pts').textContent='Delivered frame at '+c.pts+' s';
+ for(const k of ['visible','helpful','note'])$(k).value=x[k]||'';
+ $('initials').value=x.initials||data.initials||'';$('prev').disabled=!i;$('next').disabled=i===cases.length-1;count()}
+for (const k of ['visible','helpful','note','initials'])$(k).oninput=save;
+$('prev').onclick=()=>{i--;show()};$('next').onclick=()=>{i++;show()};
+$('seek').onclick=()=>{video.pause();video.currentTime=cases[i].time};
+$('around').onclick=()=>{video.currentTime=Math.max(0,cases[i].time-1);video.ontimeupdate=()=>{if(video.currentTime>=cases[i].time+1){video.pause();video.ontimeupdate=null}};video.play()};
+$('download').onclick=()=>{const lines=['run,visible_yes_no_unclear,description_helpful,reason,reviewer'];
+for(const c of cases.filter(ready)){const x=data[c.run];lines.push([c.run,x.visible,x.helpful,x.note,x.initials].map(s=>'"'+s.replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(','))}
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')+'\n'],{type:'text/csv'}));a.download='armbench-reviewed.csv';a.click()};
+show();
+</script></html>
