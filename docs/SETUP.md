@@ -135,4 +135,4 @@ For matched uniform, the 30 recorded decisions cost an estimated $7.86 in total 
 
 The [README](../README.md) is the complete cookbook. The [executed notebook](../cookbook.ipynb) reads saved data without credentials. To rerun it, use JupyterLab with a Python 3.11 IPython kernel. Run all cells and save.
 
-[Panel walkthrough](PANEL.md) · [Retrospective replay](FOLLOWUP.md) · [AI citation ratings](../panel/armbench-ai-citation-review.csv) · [Phoenix examples](../panel/trace-examples.json) · [AX readback](../panel/ax-check-20261214T080033Z.json)
+[Retrospective replay](FOLLOWUP.md) · [AI citation ratings](../panel/armbench-ai-citation-review.csv) · [Phoenix examples](../panel/trace-examples.json) · [AX readback](../panel/ax-check-20261214T080033Z.json)

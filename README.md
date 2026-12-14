@@ -337,6 +337,6 @@ We also tried limiting the agent to two visual reads in a [retrospective replay]
 
 ---
 
-[Run the notebook](cookbook.ipynb) · [Replay both clips](panel/index.html) · [Setup and verification](docs/SETUP.md) · [Measurement record](docs/RESULTS.md) · [Panel guide](docs/PANEL.md)
+[Run the notebook](cookbook.ipynb) · [Replay both clips](panel/index.html) · [Setup and verification](docs/SETUP.md) · [Measurement record](docs/RESULTS.md)
 
 Video and annotations © Amazon [ARMBench](https://huggingface.co/datasets/amazon/armbench-defect-video), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Frames extracted, cropped or resized for this study.
