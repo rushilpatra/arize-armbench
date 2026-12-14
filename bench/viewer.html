@@ -20,7 +20,7 @@ manifest.clips.forEach(c=>el(pick,'option',c.split+' · '+c.id));
 function jump(t){player.pause();player.currentTime=t;player.scrollIntoView({block:'nearest'})}
 function show(){
  const c=manifest.clips[pick.selectedIndex],d=c.meta.duration_seconds,pct=t=>100*t/d+'%',on=c.ref.onset;
- target('results').hidden=true;player.src=c.id+'.mp4';panel.replaceChildren();panel.hidden=true;
+ target('results').hidden=true;player.src=(manifest.video_prefix||'')+c.id+'.mp4';panel.replaceChildren();panel.hidden=true;
  el(panel,'h2',c.ref.label+' · '+(on==null?'No eligible onset':'Onset '+on.toFixed(3)+' s')+' · '+c.ref.flags.join(', '));
  el(panel,'p','0 to '+d.toFixed(2)+' s · Coral marks onset. Shading shows requests. Green ticks seek to delivered frames.');
  const order=['2fps','adaptive','matched','1fps','0.5fps','last'];

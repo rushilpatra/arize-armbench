@@ -17,7 +17,9 @@ def build():
     policies = load(folder() / "protocol.json")["policies"]
     tables, finding = report(manifest)
     clips = {c["id"]: c for c in manifest["clips"]}
-    out = Path("panel")
+    out = Path("results")
+    demo = Path("demo")
+    (demo / "videos").mkdir(parents=True, exist_ok=True)
     out.mkdir(exist_ok=True)
     for c in clips.values():
         if {r["policy"] for r in c["runs"] if not r["error"]} != set(policies):
@@ -43,7 +45,7 @@ def build():
         src = W / f"{pick}.mp4"
         if digest(src.read_bytes()) != clips[pick]["sha256"]:
             raise ValueError(f"Checksum mismatch for {pick}")
-        shutil.copyfile(src, out / src.name)
+        shutil.copyfile(src, demo / "videos" / src.name)
         for row in clips[pick]["runs"]:
             del row["calls"]
             for read in row["reads"]:
@@ -64,7 +66,8 @@ def build():
     # Retain the study-wide tables and restrict playback to the two examples.
     manifest["clips"] = [clips[pick] for pick in PICKS]
     manifest["caption"] = "Two example clips · Results across 30 held-out transfers"
-    write_viewer(out / "index.html", manifest, tables, finding)
+    manifest["video_prefix"] = "videos/"
+    write_viewer(demo / "index.html", manifest, tables, finding)
 
 
 if __name__ == "__main__":

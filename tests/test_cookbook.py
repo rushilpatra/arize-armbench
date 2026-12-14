@@ -6,7 +6,7 @@ from pathlib import Path
 
 README = Path("README.md").read_text()
 CODE = re.findall(r"```python\n(.*?)```", README, re.S)
-RUNS = [json.loads(line) for line in Path("panel/decisions.jsonl").read_text().splitlines()]
+RUNS = [json.loads(line) for line in Path("results/decisions.jsonl").read_text().splitlines()]
 
 
 def test_offline_examples():
@@ -37,14 +37,14 @@ def test_readme_scores():
         caught, timed = scope["detection_and_timing"](ref, run)
         assert caught == (None if ref["label"] == "normal" else run["scores"]["caught"])
         assert timed == run["scores"]["localized"]
-    with open("panel/test-outcomes.csv") as f:
+    with open("results/test-outcomes.csv") as f:
         for row in csv.DictReader(f):
             assert (f"| {row['Caught']} | {row['Onset']} | {row['Frames']} | "
                     f"{row['p50 s']} s | ${float(row['USD*']):.2f} |") in README
 
 
 def test_trace_walkthrough():
-    traces = json.loads(Path("panel/trace-examples.json").read_text())["phoenix_traces"]
+    traces = json.loads(Path("results/trace-examples.json").read_text())["phoenix_traces"]
     agent = next(r for r in RUNS if r["clip_id"] == "007067001654260802596"
                  and r["policy"] == "adaptive")
     spans = next(t["spans"] for t in traces if t["trace_id"] == agent["trace_id"])

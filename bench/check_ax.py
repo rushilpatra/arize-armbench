@@ -96,7 +96,7 @@ def main():
     space = os.environ["ARIZE_SPACE_ID"]
     rows = {
         r["clip_id"]: r
-        for r in map(json.loads, Path("panel/decisions.jsonl").read_text().splitlines())
+        for r in map(json.loads, Path("results/decisions.jsonl").read_text().splitlines())
         if r["policy"] == "adaptive"
     }
     results = []

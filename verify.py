@@ -9,7 +9,7 @@ from pathlib import Path
 
 from bench import model, media, report
 
-PANEL = Path(__file__).resolve().parent / "panel"
+RESULTS = Path(__file__).resolve().parent / "results"
 
 
 def check(ok, message):
@@ -20,7 +20,7 @@ def check(ok, message):
 def verify_ai_review(rows):
     eligible = {r["run_id"]: r for r in rows if r["split"] == "test"
                 and r["policy"] in ("adaptive", "matched") and r["scores"]["caught"]}
-    with (PANEL / "armbench-ai-citation-review.csv").open(encoding="utf-8-sig") as f:
+    with (RESULTS / "armbench-ai-citation-review.csv").open(encoding="utf-8-sig") as f:
         ratings = list(csv.DictReader(f))
     check(len(ratings) == len(eligible) == 30 and
           {a["run_id"] for a in ratings} == set(eligible), "AI review coverage")
@@ -46,9 +46,9 @@ def verify_ai_review(rows):
 
 
 def verify():
-    clips = json.loads((PANEL.parent / "manifest.json").read_text())["clips"]
-    protocol = json.loads((PANEL / "protocol.json").read_text())
-    rows = list(map(json.loads, (PANEL / "decisions.jsonl").read_text().splitlines()))
+    clips = json.loads((RESULTS.parent / "manifest.json").read_text())["clips"]
+    protocol = json.loads((RESULTS / "protocol.json").read_text())
+    rows = list(map(json.loads, (RESULTS / "decisions.jsonl").read_text().splitlines()))
     by_id = {c["id"]: c for c in clips}
     pairs = {(r["clip_id"], r["policy"]): r for r in rows}
     check(
@@ -133,12 +133,12 @@ def verify():
     test = [r for r in rows if r["split"] == "test"]
     tables = report.summary(test, {k: c["ref"] for k, c in by_id.items()})
     for name, table in zip(("outcomes", "paired"), tables):
-        with (PANEL / f"test-{name}.csv").open() as f:
+        with (RESULTS / f"test-{name}.csv").open() as f:
             check(
                 list(csv.reader(f))[1:] == [list(map(str, line)) for line in table],
                 name,
             )
-    receipt = json.loads((PANEL / "ax-check-20261214T080033Z.json").read_text())
+    receipt = json.loads((RESULTS / "ax-verification.json").read_text())
     check(len(receipt) == 2, "AX receipt size")
     for k in ("007074001653003744752", "007067001654260802596"):
         r = pairs[k, "adaptive"]
@@ -150,7 +150,7 @@ def verify():
         check(entry["spans"] == dict(expected), k + " AX span counts")
         check(entry["expected_transfer"] == ("caught" if r["scores"]["caught"] else "miss"), k + " AX outcome")
         check(
-            hashlib.sha256((PANEL / f"{k}.mp4").read_bytes()).hexdigest()
+            hashlib.sha256((RESULTS.parent / "demo" / "videos" / f"{k}.mp4").read_bytes()).hexdigest()
             == by_id[k]["sha256"],
             k + " video",
         )

@@ -8,7 +8,7 @@ from .data import digest
 
 
 def cases():
-    rows = map(json.loads, Path("panel/decisions.jsonl").read_text().splitlines())
+    rows = map(json.loads, Path("results/decisions.jsonl").read_text().splitlines())
     items = []
     clips = {c["id"]: c for c in json.loads(Path("manifest.json").read_text())["clips"]}
     checked = set()

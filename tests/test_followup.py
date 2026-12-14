@@ -8,7 +8,7 @@ from bench.explore import replay
 
 ROWS = {
     (r["clip_id"], r["policy"]): r
-    for r in map(json.loads, Path("panel/decisions.jsonl").read_text().splitlines())
+    for r in map(json.loads, Path("results/decisions.jsonl").read_text().splitlines())
 }
 
 
@@ -31,7 +31,7 @@ def test_two_reads_without_fallback():
 def test_local_trace_parser_requires_native_evaluation_separately(pick):
     # Exercise field matching using local Phoenix data only.
     row = ROWS[pick, "adaptive"]
-    traces = json.loads(Path("panel/trace-examples.json").read_text())["phoenix_traces"]
+    traces = json.loads(Path("results/trace-examples.json").read_text())["phoenix_traces"]
     trace = next(t for t in traces if t["trace_id"] == row["trace_id"])
     spans = [
         NS(

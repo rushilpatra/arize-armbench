@@ -56,10 +56,10 @@ def compare(rows, clips):
 
 
 def main():
-    rows = list(map(json.loads, Path("panel/decisions.jsonl").read_text().splitlines()))
+    rows = list(map(json.loads, Path("results/decisions.jsonl").read_text().splitlines()))
     clips = json.loads(Path("manifest.json").read_text())["clips"]
     results = list(compare(rows, clips))
-    with Path("panel/exploratory.csv").open("w", newline="") as f:
+    with Path("results/exploratory.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=results[0].keys())
         writer.writeheader()
         writer.writerows(results)

@@ -15,11 +15,11 @@ python verify.py
 python -m bench.explore
 ```
 
-The last command regenerates `panel/exploratory.csv` from saved decisions. The verifier checks the six original policies and saved decisions against the manifest and protocol, recomputes scores and frame selections, verifies per-call pricing, compares both test CSVs and checks the demo video hashes. It uses the same sampling and scoring functions as the benchmark. It neither contacts external services nor downloads the source archive.
+The last command regenerates `results/exploratory.csv` from saved decisions. The verifier checks the six original policies and saved decisions against the manifest and protocol, recomputes scores and frame selections, verifies per-call pricing, compares both test CSVs and checks the demo video hashes. It uses the same sampling and scoring functions as the benchmark. It neither contacts external services nor downloads the source archive.
 
-Open [three recorded traces](../panel/trace-examples.json) to follow the two demo decisions and the smoke run. The file includes the local receipt from the AX smoke query. Its spans come from Phoenix. The original Phoenix database and AX account are private. A fresh run creates its own traces and IDs. The offline evidence is separate from the live cache, so starting a new study incurs new charges.
+Open [three recorded traces](../results/trace-examples.json) to follow the two demo decisions and the smoke run. The file includes the local receipt from the AX smoke query. Its spans come from Phoenix. The original Phoenix database and AX account are private. A fresh run creates its own traces and IDs. The offline evidence is separate from the live cache, so starting a new study incurs new charges.
 
-The proposed last-frame intervention never triggered on development. The original six policies are the only measured methods. See [the measurement record](RESULTS.md) for human review coverage.
+The proposed last-frame intervention never triggered on development. The original six policies are the only measured methods. See [the measurement record](experiment-results.md) for human review coverage.
 
 ## Paid reproduction · Mac smoke test
 
@@ -42,7 +42,7 @@ work/phoenix-env/bin/python -m pip install -r requirements-phoenix.txt
 work/phoenix-env/bin/phoenix serve
 ```
 
-The notebook uses only the bundled study. Live runs write to `work/`. Keep a separate copy of the original package. Running `python -m bench.panel` replaces the bundled decisions and demo with your own results. Historical traces, receipts, stills and narrative belong to the original study only.
+The notebook uses only the bundled study. Live runs write to `work/`. Keep a separate copy of the original package. Running `python -m bench.demo` replaces the bundled decisions and demo with your own results. Historical traces, receipts, stills and narrative belong to the original study only.
 
 The benchmark environment uses only the Phoenix client. The server runs separately because Phoenix 20.26.1 imports a logging handler unavailable in OpenTelemetry 1.46.1. If migrating an older checkout with both installed in `.venv`, run `.venv/bin/python -m pip uninstall -y arize-phoenix` once. Keep `arize-phoenix-client` installed.
 
@@ -135,4 +135,4 @@ For matched uniform, the 30 recorded decisions cost an estimated $7.86 in total 
 
 The [README](../README.md) is the complete cookbook. The [executed notebook](../cookbook.ipynb) reads saved data without credentials. To rerun it, use JupyterLab with a Python 3.11 IPython kernel. Run all cells and save.
 
-[Retrospective replay](FOLLOWUP.md) · [AI citation ratings](../panel/armbench-ai-citation-review.csv) · [Phoenix examples](../panel/trace-examples.json) · [AX readback](../panel/ax-check-20261214T080033Z.json)
+[Retrospective replay](two-read-fallback.md) · [AI citation ratings](../results/armbench-ai-citation-review.csv) · [Phoenix examples](../results/trace-examples.json) · [AX readback](../results/ax-verification.json)

@@ -2,13 +2,15 @@
 
 *Evaluating adaptive video sampling with OpenAI and Arize Phoenix*
 
+[Interactive demo](demo/index.html) · [Runnable notebook](cookbook.ipynb) · [Experiment results](docs/experiment-results.md) · [Setup](docs/setup.md)
+
 Imagine you’re building a tool that reviews footage from a warehouse camera. Each clip shows a robot moving a package from one bin to another. If the packaging opens or the item comes apart during the transfer, the tool should flag the clip and tell a reviewer where to pause.
 
 One way to build this is to extract two frames per second and send them to a vision model. For a four-second video, that gives the model roughly eight images to work with.
 
-But what happens if the defect is only visible between two of those images? We could extract more frames from every video, but that means processing more images even when nothing unusual happens.
+But what happens if the defect is only visible between two of those images? I could extract more frames from every video, but that means processing more images even when nothing unusual happens.
 
-OpenAI’s December 11 release of [`video_read`](https://developers.openai.com/api/docs/guides/tools-video-understanding) gives us another option. The model can inspect a video, choose a portion it wants to examine more closely and request additional frames from that interval.
+OpenAI’s December 11 release of [`video_read`](https://developers.openai.com/api/docs/guides/tools-video-understanding) offers another option. The model can inspect a video, choose a portion it wants to examine more closely and request additional frames from that interval.
 
 **Does giving a model the ability to take a second look actually help it catch more defects?**
 
@@ -18,33 +20,33 @@ Try the fixed-rate approach yourself. Here are three frames half a second apart 
 
 | 1.00 s · Lift | 1.50 s · Crossing the divider | 2.00 s · Above the bin |
 |:---:|:---:|:---:|
-| <img src="panel/lift.jpg" width="196" alt="The gripper lifts the carton"> | <img src="panel/crossing.jpg" width="196" alt="The carton passes over the divider"> | <img src="panel/lower.jpg" width="196" alt="The white carton hangs below the gripper"> |
+| <img src="demo/images/lift.jpg" width="196" alt="The gripper lifts the carton"> | <img src="demo/images/crossing.jpg" width="196" alt="The carton passes over the divider"> | <img src="demo/images/lower.jpg" width="196" alt="The white carton hangs below the gripper"> |
 
 ARMBench labels this transfer `open`. The detail to look for is easier to see between the last two frames. In this crop from 1.70 seconds, the white carton angles away from the green panel in the gripper. Glare makes the seam hard to see.
 
-<img src="panel/read-six.jpg" alt="The carton angles away from the green panel at 1.70 s" width="245">
+<img src="demo/images/read-six.jpg" alt="The carton angles away from the green panel at 1.70 s" width="245">
 
-[Replay the four-second transfer](panel/007067001654260802596.mp4)
+[Replay the four-second transfer](demo/videos/007067001654260802596.mp4)
 
-I chose ARMBench because it gives us a way to check both parts of the task. Each transfer has a label, and many defects also have a reference frame marking when the damage first appears. A model can spot an open carton and still send the reviewer to the wrong moment.
+I chose ARMBench because it lets me check both parts of the task. Each transfer has a label, and many defects also have a reference frame marking when the damage first appears. A model can spot an open carton and still send the reviewer to the wrong moment.
 
-I built an agent that can revisit the footage and used Arize Phoenix to trace which frames it received. We’ll compare it with a fixed-rate sampler on this transfer, then change one thing. If the agent asks for more images, what happens when we give the same number to the model at evenly spaced times?
+I built an agent that can revisit the footage and used Arize Phoenix to trace which frames it received. I’ll compare it with a fixed-rate sampler on this transfer, then change one thing. If the agent asks for more images, what happens when I give the same number to the model at evenly spaced times?
 
-Across 30 test clips, **both approaches caught the same 15 of 20 defects when we matched the image count**. They differed in how long a reviewer would wait for an answer and how much each inspection cost.
+Across 30 test clips, **both approaches caught the same 15 of 20 defects when I matched the image count**. They differed in how long a reviewer would wait for an answer and how much each inspection cost.
 
 ## 2. Sampling at a fixed frame rate
 
-Let’s start with two frames per second. The clip runs just over four seconds, so we’ll send nine images to GPT-6.3 Astra, starting at time zero.
+I started with two frames per second. The clip runs just over four seconds, so I sent nine images to GPT-6.3 Astra, starting at time zero.
 
-We ask the model to classify the transfer as `normal`, `open` or `deconstruction` (the item came apart). It can answer `insufficient` if the evidence is unclear. For a defect, we also ask for the earliest time it can see the damage and a short description of what to look for. We use the same prompt, JSON schema and medium reasoning setting throughout.
+I asked the model to classify the transfer as `normal`, `open` or `deconstruction` (the item came apart). It can answer `insufficient` if the evidence is unclear. For a defect, I also asked for the earliest time it can see the damage and a short description of what to look for. I used the same prompt, JSON schema and medium reasoning setting throughout.
 
-What happens if we ask for a frame at 0.50 seconds and the next available image is at 0.75? Labeling it 0.50 would introduce a quarter-second error before the model even sees the image. Our sampler takes the first frame at or after each half-second mark and sends its actual presentation timestamp (`pts`). Here’s how we build that request locally.
+What happens if you ask for a frame at 0.50 seconds and the next available image is at 0.75? Labeling it 0.50 would introduce a quarter-second error before the model even sees the image. The sampler takes the first frame at or after each half-second mark and sends its actual presentation timestamp (`pts`). Here’s how I build that request locally.
 
 ```python
 from pathlib import Path
 from bench import media, model
 
-video = media.decode(Path("panel/007067001654260802596.mp4"))
+video = media.decode(Path("demo/videos/007067001654260802596.mp4"))
 meta, pts, _ = video
 chosen = media.indices(pts, 0, meta["duration_seconds"], fps=2)
 call = dict(type="sample", call_id="fixed", policy="2fps")
@@ -58,15 +60,15 @@ For this clip, the timestamps line up exactly with the sampling interval.
 
 `[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0]` seconds
 
-When we sent those nine JPEGs and their timestamps to the Responses API, the model returned `normal` with no timestamp. Here’s its description of the transfer.
+When I sent those nine JPEGs and their timestamps to the Responses API, the model returned `normal` with no timestamp. Here’s its description of the transfer.
 
 > The robot lifts the green-and-white carton from the yellow tote and releases it into the gray bin as a single intact package. No opening or separation is visible.
 
 ## 3. Letting the model request frames with `video_read`
 
-The crop we looked at earlier came from 1.70 seconds. Our fixed sampler jumped straight from 1.50 to 2.00. Let’s see which frames the model asks for when it can revisit the video.
+The close-up in the first example came from 1.70 seconds. The fixed sampler jumped straight from 1.50 to 2.00. Which frames does the model request when it can revisit the video?
 
-We start with a reference to the local clip, `{"type": "input_video_reference", "execution": "client", "video_id": "source"}`. The model can ask for metadata or specify a time range, frame rate and crop. Our application decodes each requested view and returns the images with their timestamps.
+I start with a reference to the local clip, `{"type": "input_video_reference", "execution": "client", "video_id": "source"}`. The model can ask for metadata or specify a time range, frame rate and crop. The application decodes each requested view and returns the images with their timestamps.
 
 ```text
 Send video reference → Model asks for metadata or frames
@@ -90,7 +92,7 @@ A **trace** shows what happened during one inspection. Each timed operation in t
 | `video_read_call` | The client decoded the requested interval, applied any crop or resize, and returned timestamped images. | Compare the requested range and frame rate with the actual timestamps, count and dimensions. |
 | `sample` | The application selected frames for a fixed or matched baseline before calling the model. | Which images did the baseline receive? |
 
-On this clip, Phoenix recorded eight calls to the model. The first requested metadata, the next six requested frames and the last returned a verdict. We wrap the loop in one parent span so we can follow all eight calls and the tools they triggered in the same trace.
+On this clip, Phoenix recorded eight calls to the model. The first requested metadata, the next six requested frames and the last returned a verdict. I wrap the loop in one parent span so I can follow all eight calls and the tools they triggered in the same trace.
 
 ```python
 # bench/study.py · row contains the run ID, clip ID and policy
@@ -99,7 +101,7 @@ with span("transfer.decision", "CHAIN") as log:
     row["prediction"] = model.run(video, row, n, span)
 ```
 
-Here’s the adaptive path through `model.run`, with authentication, budget checks and response validation abbreviated. The order of the last two steps matters. We keep the model’s request in the conversation history, then append the tool’s reply so the model can use it on the next turn.
+Here’s the adaptive path through `model.run`, with authentication, budget checks and response validation abbreviated. The order of the last two steps matters. I keep the model’s request in the conversation history, then append the tool’s reply so the model can use it on the next turn.
 
 ```python
 history = initial(True, [])
@@ -126,7 +128,7 @@ This time the model returned `open` at 1.70 seconds. It described the white cart
 
 Before trusting a timestamp, check that the model actually saw a frame from that moment. The easiest place to record that information is in the function that delivers the images.
 
-`deliver` returns two objects. We send the images in `reply` to the model and log `record` in Phoenix. That gives us the requested interval, actual timestamps, dimensions and latency without storing image data in the trace.
+`deliver` returns two objects. I send the images in `reply` to the model and log `record` in Phoenix. The trace captures the requested interval, actual timestamps, dimensions and latency without storing image data in the trace.
 
 ```python
 # bench/model.py · inside run()
@@ -140,12 +142,12 @@ def read(call, chosen=None):
         return reply
 ```
 
-We can reconstruct the same sequence from the saved Phoenix spans. Find the decision for our clip, select its child spans and sort them by start time.
+You can reconstruct the same sequence from the saved Phoenix spans. Find the decision for this clip, select its child spans and sort them by start time.
 
 ```python
 import json
 
-traces = json.loads(Path("panel/trace-examples.json").read_text())["phoenix_traces"]
+traces = json.loads(Path("results/trace-examples.json").read_text())["phoenix_traces"]
 pick = "007067001654260802596"
 spans, decision = next(
     (t["spans"], s) for t in traces for s in t["spans"]
@@ -175,21 +177,21 @@ The last read covered 1.50 to 1.81 seconds at 15 fps. Here are all five images t
 
 | 1.500 s | 1.567 s | 1.633 s | **1.700 s · cited** | 1.767 s |
 |:---:|:---:|:---:|:---:|:---:|
-| <img src="panel/read-six-0.jpg" width="133" alt="Returned crop at 1.500 s"> | <img src="panel/read-six-1.jpg" width="133" alt="Returned crop at 1.567 s"> | <img src="panel/read-six-2.jpg" width="133" alt="Returned crop at 1.633 s"> | <img src="panel/read-six.jpg" width="133" alt="Returned crop at 1.700 s"> | <img src="panel/read-six-4.jpg" width="133" alt="Returned crop at 1.767 s"> |
+| <img src="demo/images/read-six-0.jpg" width="133" alt="Returned crop at 1.500 s"> | <img src="demo/images/read-six-1.jpg" width="133" alt="Returned crop at 1.567 s"> | <img src="demo/images/read-six-2.jpg" width="133" alt="Returned crop at 1.633 s"> | <img src="demo/images/read-six.jpg" width="133" alt="Returned crop at 1.700 s"> | <img src="demo/images/read-six-4.jpg" width="133" alt="Returned crop at 1.767 s"> |
 
 The fourth image matches the model’s citation. It’s also one of 49 images the agent received over six reads, including six repeats.
 
 ## 5. Did the agent choose better moments or just see more images?
 
-So far, we’ve compared a model that saw nine images with one that saw 49. We can’t tell how much the choice of timestamps helped from that comparison alone.
+So far, I’ve compared a model that saw nine images with one that saw 49. I can’t tell how much the choice of timestamps helped from that comparison alone.
 
-Let’s give the uniform sampler 49 images too. We’ll do this separately for each clip, since the agent can request a different number of images on each transfer. The only information we take from the adaptive run is the count.
+I gave the uniform sampler 49 images too. For each transfer, I copied just the image count from the adaptive run and spaced that many images evenly across the clip.
 
 ```python
 # Continue the local example using the recorded decisions.
 import json
 
-runs = [json.loads(line) for line in Path("panel/decisions.jsonl").read_text().splitlines()]
+runs = [json.loads(line) for line in Path("results/decisions.jsonl").read_text().splitlines()]
 agent = next(r for r in runs if r["clip_id"] == "007067001654260802596"
              and r["policy"] == "adaptive")
 n = sum(read["count"] for read in agent["reads"])
@@ -206,15 +208,15 @@ The sampler divides this clip into 49 equal intervals and picks the available fr
 | Adaptive | 49 | Open | 1.700 s |
 | Matched uniform | 49 | Open | 1.733 s |
 
-With 49 images, uniform sampling also caught the opening. Its citation was just one source frame later than the agent’s. Both were well over a second late relative to the 0.40-second reference. We’ll score those two outcomes separately.
+With 49 images, uniform sampling also caught the opening. Its citation was just one source frame later than the agent’s. Both were well over a second late relative to the 0.40-second reference. I scored those two outcomes separately.
 
 ## 6. Running a controlled experiment in Phoenix
 
-On the six development clips, the adaptive agent missed both examples of packaging opening. Uniform sampling at 2 fps caught one of them. That gave us a reason to keep a simple fixed rate in the comparison alongside the matched baseline.
+On the six development clips, the adaptive agent missed both examples of packaging opening. Uniform sampling at 2 fps caught one of them. That gave me a reason to keep a simple fixed rate in the comparison alongside the matched baseline.
 
-We ran each of six sampling policies once on the same 30 held-out transfers. To make the results comparable in Phoenix, we created one versioned dataset and reused it for all six experiments.
+I ran each of six sampling policies once on the same 30 held-out transfers. To make the results comparable in Phoenix, I created one versioned dataset and reused it for all six experiments.
 
-Each task gets a clip ID so it can look up the video locally. We store the reference separately for the evaluator. The model never sees the ID, filename, label or reference time.
+Each task gets a clip ID so it can look up the video locally. I store the reference separately for the evaluator. The model never sees the ID, filename, label or reference time.
 
 ```python
 # From bench/study.py · create the dataset once, reuse it for each policy
@@ -240,9 +242,9 @@ ran = px.experiments.run_experiment(
 )
 ```
 
-The opening carton shows why we need two scores. The model correctly flagged damage, but a reviewer pausing at 1.70 seconds would miss the start of the opening at 0.40 seconds.
+The green-and-white carton is a good example of why I scored detection and timing separately. The model correctly flagged damage, but a reviewer pausing at 1.70 seconds would miss the start of the opening at 0.40 seconds.
 
-We also ran into a problem with the annotations. When a clip lists two events, which one should the model’s timestamp match? Picking whichever was closer would make timing look easier. We kept those clips in the detection test and scored timing only when the reference gave us one reliable onset.
+I also ran into a problem with the annotations. When a clip lists two events, which one should the model’s timestamp match? Picking whichever was closer would make timing look easier. I kept those clips in the detection test and scored timing only when the reference provided one reliable onset.
 
 Phoenix passes the task output and the reference to the evaluators. Here’s the logic from `bench/model.py` condensed into one function. A score of `None` leaves the clip out of that metric. A score of `False` counts it as a miss.
 
@@ -261,11 +263,11 @@ def detection_and_timing(expected, output):
 
 ## 7. Results
 
-All six policies completed all 30 transfers. Here’s how we scored those 180 decisions.
+All six policies completed all 30 transfers. Here’s how I scored those 180 decisions.
 
-- **30 transfers** included ten normal clips, ten openings and ten deconstructions. We report median time per clip, including decoding and reads, and estimate total cost from usage across all 30 clips.
-- **20 defects** make up the detection test. Either defect label counts as a detection. We score the exact subtype separately, and an abstention counts as a miss on a defect.
-- **12 defects** had a reliable onset, the time the reference says damage first appeared. Five clips had conflicting labels, two had multiple events and one had an invalid frame index. We count a timing hit only when the model catches the defect and cites a time within half a second of onset.
+- **30 transfers** included ten normal clips, ten openings and ten deconstructions. I report median time per clip, including decoding and reads, and estimate total cost from usage across all 30 clips.
+- **20 defects** make up the detection test. Either defect label counts as a detection. I score the exact subtype separately, and an abstention counts as a miss on a defect.
+- **12 defects** had a reliable onset, the time the reference says damage first appeared. Five clips had conflicting labels, two had multiple events and one had an invalid frame index. I count a timing hit only when the model catches the defect and cites a time within half a second of onset.
 
 | Policy | Defects caught | Accurate onset | Images | Median per clip | Estimated total |
 |---|---:|---:|---:|---:|---:|
@@ -278,7 +280,7 @@ All six policies completed all 30 transfers. Here’s how we scored those 180 de
 
 At 1 fps, uniform sampling caught 14 defects. The agent picked up two that the baseline missed, but missed one that the baseline caught. That leaves **one extra detection** across the test set.
 
-Matching the image count erased that gain. Adaptive and matched uniform caught exactly the same 15 defects and located the same four onsets within ±0.5 seconds. At 2 fps, uniform sampling also caught 15, though the two methods disagreed on two openings. We’ll look at the second disagreement below.
+Matching the image count erased that gain. Adaptive and matched uniform caught exactly the same 15 defects and located the same four onsets within ±0.5 seconds. At 2 fps, uniform sampling also caught 15, though the two methods disagreed on two openings. You can see the second disagreement below.
 
 All three methods caught six openings and nine deconstructions. Each named the right subtype on only ten of the 20 defects. None flagged a normal transfer or abstained. The last-frame baseline also had no false alarms, but it abstained on 28 of the 30 clips.
 
@@ -286,9 +288,11 @@ All three methods caught six openings and nine deconstructions. Each named the r
 
 Adaptive and matched uniform each received 891 images, yet their estimated costs were **$1.88 and $7.86** respectively. Adaptive cost about 76% less and took 4.38 seconds longer per clip at the median.
 
-The usage records help explain the difference. The agent consumed 307,849 input tokens compared with 779,100 for matched uniform. Across its reads, the agent requested smaller crops and resized views and repeated 41 timestamps. Matched uniform sent full views with no repeats. Caching and output tokens also affect the bill. We’d need separate experiments to isolate the contribution of each factor.
+The usage records help explain the difference. The agent consumed 307,849 input tokens compared with 779,100 for matched uniform. Across its reads, the agent requested smaller crops and resized views and repeated 41 timestamps. Matched uniform sent full views with no repeats. Caching and output tokens also affect the bill. I’d need separate experiments to isolate the contribution of each factor.
 
-![Median latency and estimated cost for 1 fps, 2 fps, adaptive and matched uniform. Adaptive costs least here and takes longest.](panel/tradeoffs.svg)
+![Median latency and estimated cost for 1 fps, 2 fps, adaptive and matched uniform. Adaptive costs least here and takes longest.](demo/images/tradeoffs.svg)
+
+The [full experiment results](docs/experiment-results.md) break down catches by defect type, show which clips each method missed and explain how I checked frame coverage around the start of each event.
 
 ## 8. Investigating a missed defect in Arize AX
 
@@ -298,27 +302,27 @@ A natural first check is whether the agent ever saw the frame the fixed sampler 
 
 | Uniform, 2 fps · **Open** | Adaptive overview · **Normal** |
 |:---:|:---:|
-| <img src="panel/bin-2fps.jpg" width="350" alt="At 4.0 seconds the gripper partially covers a carton in the gray bin"> | <img src="panel/bin-adaptive.jpg" width="350" alt="The same 4.0-second frame delivered at a smaller resolution"> |
+| <img src="demo/images/bin-2fps.jpg" width="350" alt="At 4.0 seconds the gripper partially covers a carton in the gray bin"> | <img src="demo/images/bin-adaptive.jpg" width="350" alt="The same 4.0-second frame delivered at a smaller resolution"> |
 | **1280 × 560** · 10 frames in the clip | **576 × 252** · 19 frames in the overview |
 | `sample` returned 3.50, **4.00**, 4.50 s | `video_read_call` returned 3.767, **4.00**, 4.267 s |
 
-Both methods received the same source frame. We’ve displayed the images at equal width, but the agent’s overview was only 576 × 252 pixels. It’s worth checking whether the agent ever asked for a closer view.
+Both methods received the same source frame. I’ve displayed the images at equal width, but the agent’s overview was only 576 × 252 pixels. It’s worth checking whether the agent ever asked for a closer view.
 
 Further down the trace, there’s a second read of the gray bin from 3.60 to 4.63 seconds at 7 fps. It returned eight more images. This one, at 4.033 seconds, is the closest to the fixed sampler’s citation.
 
-![Actual 330 × 280 crop at 4.033 seconds. The gripper obscures part of the carton edge.](panel/bin-revisit.jpg)
+![Actual 330 × 280 crop at 4.033 seconds. The gripper obscures part of the carton edge.](demo/images/bin-revisit.jpg)
 
-The gripper obscures part of the edge even in this crop. We can rule out a skipped timestamp in the overview, but the trace alone can’t tell us why the model missed the opening. To test whether resolution mattered, we could replay the same sequence at two sizes, keeping the timestamps, prompt and surrounding frames fixed.
+The gripper obscures part of the edge even in this crop. The overview timestamps rule out a skipped frame at 4.00 seconds, but the trace alone can’t tell you why the model missed the opening. To test whether resolution mattered, I could replay the same sequence at two sizes, keeping the timestamps, prompt and surrounding frames fixed.
 
 ### Finding similar cases in AX
 
-1. In the AX spans table, filter by `eval.Transfer.label = 'miss'` and group by sampling policy. Our native `Transfer` evaluation checks detection. A correct detection with a late citation won’t appear in this filter.
+1. In the AX spans table, filter by `eval.Transfer.label = 'miss'` and group by sampling policy. The native `Transfer` evaluation checks detection. A correct detection with a late citation won’t appear in this filter.
 2. Find the adaptive decision for pick `007074001653003744752`. Copy its trace ID, clear the filter and search for that trace. Only the decision carries the evaluation, so leaving the filter on can hide its child spans.
 3. Open each `video_read_call`. Compare the requested interval and frame rate with the returned `times`, `count` and `size`. Then open the `sample` span for the same pick at 2 fps and look for the cited timestamp in both sets of frames.
 
 ## 9. Choosing a sampling strategy
 
-For a review queue where speed matters, we’d start with 2 fps. On these clips it matched the agent’s detection count in about a third of the time. If reviewers need to find the start of an event, the agent’s two additional timing hits are worth testing on more footage.
+For a review queue where speed matters, I’d start with 2 fps. On these clips it matched the agent’s detection count in about a third of the time. If reviewers need to find the start of an event, the agent’s two additional timing hits are worth testing on more footage.
 
 | If your priority is… | Start with… | Why |
 |---|---|---|
@@ -327,16 +331,27 @@ For a review queue where speed matters, we’d start with 2 fps. On these clips 
 | Testing whether selection helps | Matched uniform | Controls the number of images per clip |
 | Diagnosing a miss | Inspect delivered timestamps and views | Separates missing coverage from an error despite coverage |
 
-The test set was deliberately balanced by class and came from the first 4 GiB of the archive. With one run per clip, we can’t estimate performance across a warehouse. We also don’t have human ratings to tell us whether better timing translates into time saved during review.
+The test set was deliberately balanced by class and came from the first 4 GiB of the archive. With one run per clip, I can’t estimate performance across a warehouse. I don’t have human ratings to show whether better timing translates into time saved during review.
 
 To repeat the comparison on your own videos, set aside unseen clips, including normal ones. Ask reviewers how close a citation needs to be to help them find an event. Use that tolerance when you score the runs.
 
 Run a fixed rate and the agent with the same instructions. Record the timestamps and dimensions of every delivered image, including repeats. Then match the image count **on each clip**. Compare the cases only one method caught, and check false alarms, abstentions, latency and cost before choosing a policy.
 
-We also tried limiting the agent to two visual reads in a [retrospective replay](docs/FOLLOWUP.md). Whenever it requested a third read, we substituted the existing 2 fps answer. That change cost us one detection and raised estimated cost from $1.88 to $3.33. On this sample, 2 fps alone had a lower median sum of model and tool times. A live test would be needed to measure end-to-end latency for the fallback.
+I also tried limiting the agent to two visual reads in a [retrospective replay of a two-read fallback](docs/two-read-fallback.md). Whenever it requested a third read, I substituted the existing 2 fps answer. The fallback caught one fewer defect and raised estimated cost from $1.88 to $3.33. On this sample, 2 fps alone had a lower median sum of model and tool times. A live test would be needed to measure end-to-end latency for the fallback.
 
 ---
 
-[Run the notebook](cookbook.ipynb) · [Replay both clips](panel/index.html) · [Setup and verification](docs/SETUP.md) · [Measurement record](docs/RESULTS.md)
+## Explore the study
+
+To play the [interactive demo](demo/index.html), download and extract the repository, then open `demo/index.html` in a browser. Keep the `videos/` folder beside it. You can inspect both clips and the frames the model received without an API key.
+
+| If you want to… | Open |
+|---|---|
+| Work through the examples with saved outputs | [Runnable notebook](cookbook.ipynb) |
+| Check the scores, paired comparisons and limitations | [Experiment results](docs/experiment-results.md) |
+| See what happened when I limited the number of reads | [Two-read fallback](docs/two-read-fallback.md) |
+| Verify the saved results or run a new experiment | [Setup and verification](docs/setup.md) |
+
+The [recorded decisions](results/decisions.jsonl), [Phoenix traces](results/trace-examples.json) and [AX verification](results/ax-verification.json) are in `results/`.
 
 Video and annotations © Amazon [ARMBench](https://huggingface.co/datasets/amazon/armbench-defect-video), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Frames extracted, cropped or resized for this study.

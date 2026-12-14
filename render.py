@@ -48,18 +48,19 @@ for cell in notebook["cells"]:
             page.append("<article>" + markdown("".join(data["text/markdown"])) + "</article>")
         elif "image/jpeg" in data:
             name = next(key for key in images if key in source)
-            path = Path("panel") / name
+            path = Path("demo/images") / name
             assert path.read_bytes() == base64.b64decode(data["image/jpeg"])
             if len(outputs) == 1:
                 page.append('<img alt="White carton angled away from green panel at 1.70 seconds" src="data:image/jpeg;base64,' + data["image/jpeg"] + '">')
         elif "text/html" in data:
             video = "".join(data["text/html"])
             assert video.startswith("<video ")
-            page.append(video.replace("<video ", '<video preload="none" poster="panel/first-look.jpg" playsinline '))
+            page.append(video.replace("<video ", '<video preload="none" poster="demo/images/first-look.jpg" playsinline '))
         else:
             raise ValueError("Unexpected notebook output")
 # The rendered companion lives one level below the runnable notebook.
-page = [part.replace('href="docs/', 'href="').replace('href="panel/', 'href="../panel/')
-        .replace('href="bench/', 'href="../bench/').replace('src="panel/', 'src="../panel/')
-        .replace('poster="panel/', 'poster="../panel/') for part in page]
+page = [part.replace('href="docs/', 'href="').replace('href="demo/', 'href="../demo/')
+        .replace('href="bench/', 'href="../bench/').replace('src="demo/', 'src="../demo/')
+        .replace('poster="demo/', 'poster="../demo/')
+        .replace('href="results/', 'href="../results/') for part in page]
 Path("docs/cookbook.html").write_text("\n".join(page) + "</main></html>")
